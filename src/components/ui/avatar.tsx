@@ -1,14 +1,30 @@
+
 "use client"
 
 import * as React from "react"
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
+
+type AvatarProps = React.ComponentProps<typeof AvatarPrimitive.Root> & {
+  size?: "default" | "sm" | "lg"
+}
+
+type AvatarImageProps = React.ComponentProps<typeof AvatarPrimitive.Image>
+
+type AvatarFallbackProps = React.ComponentProps<typeof AvatarPrimitive.Fallback>
+
+type AvatarBadgeProps = React.ComponentProps<"span">
+
+type AvatarGroupProps = React.ComponentProps<"div">
+
+type AvatarGroupCountProps = React.ComponentProps<"div">
+
 
 function Avatar({
   className,
   size = "default",
   ...props
-}) {
+}: AvatarProps) {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
@@ -22,10 +38,11 @@ function Avatar({
   )
 }
 
+
 function AvatarImage({
   className,
   ...props
-}) {
+}: AvatarImageProps) {
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
@@ -38,10 +55,11 @@ function AvatarImage({
   )
 }
 
+
 function AvatarFallback({
   className,
   ...props
-}) {
+}: AvatarFallbackProps) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
@@ -54,10 +72,11 @@ function AvatarFallback({
   )
 }
 
+
 function AvatarBadge({
   className,
   ...props
-}) {
+}: AvatarBadgeProps) {
   return (
     <span
       data-slot="avatar-badge"
@@ -73,10 +92,11 @@ function AvatarBadge({
   )
 }
 
+
 function AvatarGroup({
   className,
   ...props
-}) {
+}: AvatarGroupProps) {
   return (
     <div
       data-slot="avatar-group"
@@ -89,10 +109,11 @@ function AvatarGroup({
   )
 }
 
+
 function AvatarGroupCount({
   className,
   ...props
-}) {
+}: AvatarGroupCountProps) {
   return (
     <div
       data-slot="avatar-group-count"
@@ -104,6 +125,7 @@ function AvatarGroupCount({
     />
   )
 }
+
 
 export {
   Avatar,
