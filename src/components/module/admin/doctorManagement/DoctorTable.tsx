@@ -27,6 +27,7 @@ import type { PaginationState, SortingState } from "@tanstack/react-table";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { doctorColumns } from "./DoctorColums";
+import { useToastManager } from "@/components/ui/toast";
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;
@@ -62,6 +63,7 @@ const DoctorsTable = ({
   const searchParams = useSearchParams();
   const searchParamsString = searchParams.toString();
   const queryClient = useQueryClient();
+  const toast = useToastManager();
   const [queryString, setQueryString] = useState(initialQueryString);
   const [activeDialog, setActiveDialog] = useState<ActiveDialog>(null);
   const [selectedDoctor, setSelectedDoctor] = useState<IDoctor | null>(null);
@@ -263,14 +265,19 @@ const DoctorsTable = ({
     setSelectedDoctor(null);
   }, []);
 
-  const onMutationSuccess = useCallback(async () => {
+  const onMutationSuccess = useCallback(async (title: string) => {
+    toast.add({
+      title,
+      description: "The doctor list has been updated.",
+      type: "success",
+    });
     await queryClient.invalidateQueries({ queryKey: ["doctors"] });
     closeDialogs();
   }, [closeDialogs, queryClient]);
 
   const createMutation = useMutation({
     mutationFn: createDoctor,
-    onSuccess: onMutationSuccess,
+    onSuccess: () => onMutationSuccess("Doctor created successfully"),
   });
   const updateMutation = useMutation({
     mutationFn: ({
@@ -280,11 +287,11 @@ const DoctorsTable = ({
       doctorId: string;
       payload: Parameters<typeof updateDoctor>[1];
     }) => updateDoctor(doctorId, payload),
-    onSuccess: onMutationSuccess,
+    onSuccess: () => onMutationSuccess("Doctor updated successfully"),
   });
   const deleteMutation = useMutation({
     mutationFn: deleteDoctor,
-    onSuccess: onMutationSuccess,
+    onSuccess: () => onMutationSuccess("Doctor deleted successfully"),
   });
 
   const handleDoctorFormSubmit = useCallback(
@@ -354,6 +361,7 @@ const DoctorsTable = ({
           onPaginationChange: handlePaginationChange,
         }}
         search={{
+          label: "Find a doctor",
           initialValue: searchTerm,
           placeholder: "Search doctor by name, email...",
           debounceMs: 700,

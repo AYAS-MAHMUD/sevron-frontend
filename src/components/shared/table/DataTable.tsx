@@ -17,8 +17,8 @@ import {
   type RowData,
   type SortingState,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown, MoreHorizontal } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, MoreHorizontal, Search, X } from "lucide-react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import DataTableFilters, { DataTableFilterConfig, DataTableFilterValue, DataTableFilterValues } from "./DataTableFilters";
 
@@ -35,6 +35,7 @@ export type DataTableFeatures = typeof dataTableFeatures;
 const EMPTY_DATA: never[] = [];
 
 interface DataTableSearchControlProps {
+  label?: string;
   initialValue?: string;
   placeholder?: string;
   debounceMs?: number;
@@ -43,6 +44,7 @@ interface DataTableSearchControlProps {
 }
 
 const DataTableSearchControl = ({
+  label = "Search",
   initialValue = "",
   placeholder,
   debounceMs = 500,
@@ -50,6 +52,7 @@ const DataTableSearchControl = ({
   isLoading,
 }: DataTableSearchControlProps) => {
   const [value, setValue] = useState(initialValue);
+  const inputId = useId();
 
   useEffect(() => {
     setValue(initialValue);
@@ -68,14 +71,43 @@ const DataTableSearchControl = ({
   }, [debounceMs, initialValue, onDebouncedChange, value]);
 
   return (
-    <input
-      type="search"
-      className="h-9 min-w-56 rounded-md border bg-background px-3 text-sm"
-      value={value}
-      placeholder={placeholder}
-      disabled={isLoading}
-      onChange={(event) => setValue(event.currentTarget.value)}
-    />
+    <div className="block w-full min-w-0 sm:max-w-2xl">
+      <label
+        htmlFor={inputId}
+        className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+      >
+        {label}
+      </label>
+      <span className="relative block">
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors"
+        />
+        <input
+          id={inputId}
+          type="text"
+          role="searchbox"
+          autoComplete="off"
+          className="h-11 w-full rounded-xl border border-input bg-background pl-10 pr-10 text-sm shadow-sm outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/80 focus-visible:border-primary/50 focus-visible:ring-4 focus-visible:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+          value={value}
+          placeholder={placeholder}
+          aria-label={label}
+          disabled={isLoading}
+          onChange={(event) => setValue(event.currentTarget.value)}
+        />
+        {value && (
+          <button
+            type="button"
+            className="absolute right-2 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label="Clear search"
+            disabled={isLoading}
+            onClick={() => setValue("")}
+          >
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        )}
+      </span>
+    </div>
   );
 };
 
@@ -101,6 +133,7 @@ interface DataTableProps<TData extends RowData> {
       onPaginationChange: (state: PaginationState) => void;
     };
     search?: {
+      label?: string;
       initialValue?: string;
       placeholder?: string;
       debounceMs?: number;
@@ -218,16 +251,25 @@ const DataTable = <TData extends RowData,>({ data, columns, actions, toolbarActi
         )}
 
         {(search || filters || toolbarAction) && (
-          <div className="mb-4 flex flex-wrap items-start gap-3">
-            {search && (
-              <DataTableSearchControl
-                key={search.initialValue ?? ""}
-                initialValue={search.initialValue}
-                placeholder={search.placeholder}
-                debounceMs={search.debounceMs}
-                onDebouncedChange={search.onDebouncedChange}
-                isLoading={hydratedIsLoading}
-              />
+          <div className="mb-5 space-y-3">
+            {(search || toolbarAction) && (
+              <div className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:flex-row sm:items-end sm:justify-between sm:p-5">
+                {search && (
+                  <DataTableSearchControl
+                    key={search.initialValue ?? ""}
+                    label={search.label}
+                    initialValue={search.initialValue}
+                    placeholder={search.placeholder}
+                    debounceMs={search.debounceMs}
+                    onDebouncedChange={search.onDebouncedChange}
+                    isLoading={hydratedIsLoading}
+                  />
+                )}
+
+                {toolbarAction && (
+                  <div className="shrink-0 sm:ml-auto">{toolbarAction}</div>
+                )}
+              </div>
             )}
 
             {filters && (
@@ -238,10 +280,6 @@ const DataTable = <TData extends RowData,>({ data, columns, actions, toolbarActi
                 onClearAll={filters.onClearAll}
                 isLoading={hydratedIsLoading}
               />
-            )}
-
-            {toolbarAction && (
-              <div className="ml-auto shrink-0">{toolbarAction}</div>
             )}
           </div>
         )}

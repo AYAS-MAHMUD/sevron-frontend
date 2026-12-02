@@ -1,9 +1,1 @@
-import React from 'react'
-
-const ScheduleManagementPage = () => {
-  return (
-    <div>ScheduleManagementPage</div>
-  )
-}
-
-export default ScheduleManagementPage
+export { default } from "../doctor-schedules-management/page";

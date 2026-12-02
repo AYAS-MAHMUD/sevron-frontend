@@ -17,7 +17,7 @@ export const commonProtectedRoutes : RouteConfig = {
 }
 
 export const doctorProtectedRoutes : RouteConfig = {
-    pattern: [/^\/doctor\/dashboard/ ], // Matches any path that starts with /doctor/dashboard
+    pattern: [/^\/doctor/ ], // Matches any path that starts with /doctor/dashboard
     exact : []
 }
 
@@ -72,7 +72,7 @@ export const getDefaultDashboardRoute = (role : UserRole) => {
         return "/admin/dashboard";
     }
     if(role === "DOCTOR") {
-        return "/doctor/dashboard";
+        return "/doctor";
     }
     if(role === "PATIENT") {
         return "/dashboard";

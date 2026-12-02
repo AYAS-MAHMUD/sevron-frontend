@@ -1,9 +1,5 @@
-import React from 'react'
+import DoctorSchedulesTable from "@/components/module/doctor/doctorSchedules/doctorSchedulesTable";
 
-const DoctorMySchedulesPage = () => {
-  return (
-    <div>DoctorMySchedulesPage</div>
-  )
+export default function DoctorMySchedulesPage() {
+  return <DoctorSchedulesTable />;
 }
-
-export default DoctorMySchedulesPage

@@ -4,6 +4,11 @@ export interface IScheduleDoctorAssignment {
   isBooked?: boolean
   createdAt?: string | Date
   updatedAt?: string | Date
+  doctor?: {
+    id: string
+    name: string
+    email?: string
+  }
 }
 
 export interface IScheduleAppointment {
@@ -40,8 +45,8 @@ export interface ICreateSchedulePayload {
 }
 
 export interface IUpdateSchedulePayload {
-  startDate: string
-  endDate: string
-  startTime: string
-  endTime: string
+  startDate?: string
+  endDate?: string
+  startTime?: string
+  endTime?: string
 }

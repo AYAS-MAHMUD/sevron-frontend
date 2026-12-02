@@ -2,7 +2,7 @@
 const DoctorsDashboard= () => {
   return (
     <div>
-        
+        hello
     </div>
   )
 }
