@@ -13,7 +13,7 @@ export enum UserStatus {
 
 
 export interface IDoctor {
-    id: number;
+     id: string;
     name: string;
     email: string;
     profilePhoto?: string;

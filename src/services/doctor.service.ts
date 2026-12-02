@@ -2,13 +2,37 @@
 
 import { httpClient } from "@/lib/axios/httpClient";
 import { ICreateDoctorPayload, IDoctor, IDoctorDetails, ISpecialty, IUpdateDoctorPayload } from "@/types/doctor.types";
-
-
+import { ApiResponse, PaginationMeta } from "@/types/api.types";
 
 export const getDoctors = async (queryString : string) => {
     try {
-        const doctors = await httpClient.get<IDoctor[]>(queryString ? `/doctors?${queryString}` : "/doctors");
-        return doctors;
+        const response = await httpClient.get<
+            IDoctor[] | { doctors: IDoctor[]; totalDoctor: number }
+        >(queryString ? `/doctors?${queryString}` : "/doctors");
+
+        const doctors = Array.isArray(response.data)
+            ? response.data
+            : response.data?.doctors ?? [];
+        const total = Array.isArray(response.data)
+            ? doctors.length
+            : response.data?.totalDoctor ?? doctors.length;
+
+        const params = new URLSearchParams(queryString);
+        const page = Number(params.get("page")) > 0 ? Number(params.get("page")) : 1;
+        const limit = Number(params.get("limit")) > 0 ? Number(params.get("limit")) : 12;
+
+        const meta: PaginationMeta = response.meta ?? {
+            page,
+            limit,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / limit)),
+        };
+
+        return {
+            ...response,
+            data: doctors,
+            meta,
+        } satisfies ApiResponse<IDoctor[]>;
     } catch (error) {
         console.log("Error fetching doctors:", error);
         throw error;

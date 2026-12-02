@@ -3,11 +3,12 @@ import StatusBadgeCell from "@/components/shared/cell/StatusBadgeCell";
 import UserInfoCell from "@/components/shared/cell/UserInfoCell";
 import { Badge } from "@/components/ui/badge";
 import { IDoctor } from "@/types/doctor.types";
-import type { ColumnDef, TableFeatures } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@/components/shared/table/DataTable";
+import type { ColumnDef } from "@tanstack/react-table";
 
 import { Star } from "lucide-react";
 
-export const doctorColumns: ColumnDef<TableFeatures, IDoctor>[] = [
+export const doctorColumns: ColumnDef<DataTableFeatures, IDoctor>[] = [
   //id or accessorKey is same as the key in the data object
   {
     id: "name",
@@ -37,11 +38,15 @@ export const doctorColumns: ColumnDef<TableFeatures, IDoctor>[] = [
 
       return (
         <div>
-          {specialties.map(({ specialty }, id) => {
+          {specialties.map(({ specialty, specialtyId }) => {
             const title = specialty.title || "N/A";
             return (
-              <Badge className="bg-green-500 text-white" render={<span />}>
-                Active
+              <Badge
+                key={specialtyId}
+                className="mr-1 bg-green-500 text-white"
+                render={<span />}
+              >
+                {title}
               </Badge>
             );
           })}

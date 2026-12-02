@@ -79,7 +79,7 @@ const NotificationDropdown = () => {
         <DropdownMenuTrigger asChild>
             <Button variant={"outline"} size={"icon"} className="relative">
                 <Bell className="h-5 w-5" />
-                <Badge render="" className="absolute -top-1 -right-1 h-5 w-5 rounded full p-0 flex items-center justify-center" variant={"destructive"}>
+                <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded full p-0 flex items-center justify-center" variant={"destructive"}>
                     <span className="text-[10px">
                         {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
@@ -94,7 +94,7 @@ const NotificationDropdown = () => {
                 </span>
                 {
                     unreadCount > 0 && (
-                        <Badge render="" variant={"secondary"} className="ml-2">
+                        <Badge  variant={"secondary"} className="ml-2">
                             {unreadCount} new
                         </Badge>
                     )

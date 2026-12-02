@@ -3,17 +3,81 @@
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PaginationMeta } from "@/types/api.types";
-import { ColumnDef, flexRender, getCoreRowModel, getPaginationRowModel, getSortedRowModel, PaginationState, SortingState, useReactTable } from "@tanstack/react-table";
+import type { PaginationMeta } from "@/types/api.types";
+import {
+  createPaginatedRowModel,
+  createSortedRowModel,
+  flexRender,
+  rowPaginationFeature,
+  rowSortingFeature,
+  tableFeatures,
+  useTable,
+  type ColumnDef,
+  type PaginationState,
+  type RowData,
+  type SortingState,
+} from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown, MoreHorizontal } from "lucide-react";
-import { useEffect, useState } from "react";
-import DataTableFilters, {
-  DataTableFilterConfig,
-  DataTableFilterValue,
-  DataTableFilterValues,
-} from "./DataTableFilters";
-import DataTablePagination from "./DataTablePagination";
-import DataTableSearch from "./DataTableSearch";
+import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import DataTableFilters, { DataTableFilterConfig, DataTableFilterValue, DataTableFilterValues } from "./DataTableFilters";
+
+
+export const dataTableFeatures = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+});
+
+export type DataTableFeatures = typeof dataTableFeatures;
+
+const EMPTY_DATA: never[] = [];
+
+interface DataTableSearchControlProps {
+  initialValue?: string;
+  placeholder?: string;
+  debounceMs?: number;
+  onDebouncedChange: (value: string) => void;
+  isLoading: boolean;
+}
+
+const DataTableSearchControl = ({
+  initialValue = "",
+  placeholder,
+  debounceMs = 500,
+  onDebouncedChange,
+  isLoading,
+}: DataTableSearchControlProps) => {
+  const [value, setValue] = useState(initialValue);
+
+  useEffect(() => {
+    setValue(initialValue);
+  }, [initialValue]);
+
+  useEffect(() => {
+    if (value === initialValue) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      onDebouncedChange(value.trim());
+    }, debounceMs);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [debounceMs, initialValue, onDebouncedChange, value]);
+
+  return (
+    <input
+      type="search"
+      className="h-9 min-w-56 rounded-md border bg-background px-3 text-sm"
+      value={value}
+      placeholder={placeholder}
+      disabled={isLoading}
+      onChange={(event) => setValue(event.currentTarget.value)}
+    />
+  );
+};
 
 interface DataTableActions<TData> {
     onView ?: (data : TData) => void;
@@ -21,11 +85,11 @@ interface DataTableActions<TData> {
     onDelete ?: (data : TData) => void;
 }
 
-interface DataTableProps<TData> {
+interface DataTableProps<TData extends RowData> {
     data : TData[];
-    columns : ColumnDef<TData>[];
+    columns : ColumnDef<DataTableFeatures, TData>[];
     actions ?: DataTableActions<TData>;
-  toolbarAction?: React.ReactNode;
+  toolbarAction?: ReactNode;
     emptyMessage ?: string;
     isLoading ?: boolean;
     sorting ?: {
@@ -52,7 +116,7 @@ interface DataTableProps<TData> {
 }
 
 
-const DataTable = <TData,>({ data = [] as TData[], columns, actions, toolbarAction, emptyMessage, isLoading, sorting, pagination, search, filters, meta } : DataTableProps<TData>) => {
+const DataTable = <TData extends RowData,>({ data, columns, actions, toolbarAction, emptyMessage, isLoading, sorting, pagination, search, filters, meta } : DataTableProps<TData>) => {
 
     const [hasHydrated, setHasHydrated] = useState(false);
 
@@ -63,89 +127,81 @@ const DataTable = <TData,>({ data = [] as TData[], columns, actions, toolbarActi
     const hydratedIsLoading = hasHydrated ? Boolean(isLoading) : false;
     const showLoadingOverlay = hydratedIsLoading;
 
+    const tableData = data.length > 0 ? data : EMPTY_DATA;
 
-    const tableColumns : ColumnDef<TData>[] = actions ? [...columns,
-        
-        // Action column
+    const tableColumns = useMemo<ColumnDef<DataTableFeatures, TData>[]>(() => {
+      if (!actions) {
+        return columns;
+      }
+
+      return [
+        ...columns,
         {
-            id : "actions", // Unique id for the column
-            header: "Actions",
-            enableSorting: false,
-            cell: ({ row }) => {
-                const rowData = row.original;
+          id: "actions",
+          header: "Actions",
+          enableSorting: false,
+          cell: ({ row }) => {
+            const rowData = row.original;
 
-                return (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant={"ghost"} className="h-8 w-8 p-0">
-                                <span className="sr-only">Open Menu</span>
-                                <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
+            return (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open Menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
 
-                        <DropdownMenuContent align="end">
-                            {
-                                actions.onView && (
-                                    <DropdownMenuItem onClick={() => actions.onView?.(rowData)}>
-                                        View
-                                    </DropdownMenuItem>
-                                )
-                            }
+                <DropdownMenuContent align="end">
+                  {actions.onView && (
+                    <DropdownMenuItem onClick={() => actions.onView?.(rowData)}>
+                      View
+                    </DropdownMenuItem>
+                  )}
+                  {actions.onEdit && (
+                    <DropdownMenuItem onClick={() => actions.onEdit?.(rowData)}>
+                      Edit
+                    </DropdownMenuItem>
+                  )}
+                  {actions.onDelete && (
+                    <DropdownMenuItem onClick={() => actions.onDelete?.(rowData)}>
+                      Delete
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            );
+          },
+        },
+      ];
+    }, [actions, columns]);
 
-                            {
-                                actions.onEdit && (
-                                    <DropdownMenuItem onClick={() => actions.onEdit?.(rowData)}>
-                                        Edit
-                                    </DropdownMenuItem>
-                                )
-                            }
-
-                            {
-                                actions.onDelete && (
-                                    <DropdownMenuItem onClick={() => actions.onDelete?.(rowData)}>
-                                        Delete
-                                    </DropdownMenuItem>
-                                )
-                            }
-
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                )
-            }
-        }
-    ] : columns;
-
-    // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table is intentionally used here and React Compiler already skips memoization for this hook.
-    const table = useReactTable({
-      data,
+    const table = useTable({
+      features: dataTableFeatures,
+      data: tableData,
       columns: tableColumns,
-      getCoreRowModel: getCoreRowModel(),
-      getSortedRowModel:getSortedRowModel(),
-      getPaginationRowModel: getPaginationRowModel(),
       manualSorting: !!sorting,
       manualPagination: !!pagination,
-      pageCount: pagination ? Math.max(meta?.totalPages ?? 0, 0) : undefined,
-      state : {
-        ...(sorting ? { sorting : sorting.state } : {}),
+      pageCount: pagination ? meta?.totalPages ?? -1 : undefined,
+      rowCount: pagination ? meta?.total : undefined,
+      state: {
+        ...(sorting ? { sorting: sorting.state } : {}),
         ...(pagination ? { pagination: pagination.state } : {}),
       },
-      onSortingChange : sorting ? 
-        (updater) => {
-          const currentSortingState = sorting.state;
-
-          const nextSortingState = typeof updater === "function" ? updater(currentSortingState) : updater;
-
+      onSortingChange: sorting
+        ? (updater) => {
+          const nextSortingState = typeof updater === "function"
+            ? updater(sorting.state)
+            : updater;
           sorting.onSortingChange(nextSortingState);
         }
-      : undefined,
+        : undefined,
       onPaginationChange: pagination
         ? (updater) => {
-            const currentPaginationState = pagination.state;
             const nextPaginationState =
               typeof updater === "function"
-                ? updater(currentPaginationState)
+                ? updater(pagination.state)
                 : updater;
-
             pagination.onPaginationChange(nextPaginationState);
           }
         : undefined,
@@ -164,7 +220,7 @@ const DataTable = <TData,>({ data = [] as TData[], columns, actions, toolbarActi
         {(search || filters || toolbarAction) && (
           <div className="mb-4 flex flex-wrap items-start gap-3">
             {search && (
-              <DataTableSearch
+              <DataTableSearchControl
                 key={search.initialValue ?? ""}
                 initialValue={search.initialValue}
                 placeholder={search.placeholder}
@@ -190,7 +246,6 @@ const DataTable = <TData,>({ data = [] as TData[], columns, actions, toolbarActi
           </div>
         )}
 
-        {/* // Table */}
         <div className="rounded-lg border">
           <Table>
             <TableHeader>
@@ -233,7 +288,7 @@ const DataTable = <TData,>({ data = [] as TData[], columns, actions, toolbarActi
               {table.getRowModel()?.rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id}>
                         {flexRender(
                           cell.column.columnDef.cell,
@@ -257,12 +312,35 @@ const DataTable = <TData,>({ data = [] as TData[], columns, actions, toolbarActi
           </Table>
 
           {pagination && (
-            <DataTablePagination
-              table={table}
-              totalPages={meta?.totalPages}
-              totalRows={meta?.total}
-              isLoading={hydratedIsLoading}
-            />
+            <div className="flex items-center justify-between gap-3 p-4">
+              <span className="text-sm text-muted-foreground">
+                {meta?.total !== undefined ? `${meta.total} results` : ""}
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className=""
+                  onClick={() => table.previousPage()}
+                  disabled={hydratedIsLoading || !table.getCanPreviousPage()}
+                >
+                  Previous
+                </Button>
+                <span className="whitespace-nowrap text-sm">
+                  Page {table.state.pagination.pageIndex + 1}
+                  {meta?.totalPages ? ` of ${meta.totalPages}` : ""}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className=""
+                  onClick={() => table.nextPage()}
+                  disabled={hydratedIsLoading || !table.getCanNextPage()}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
           )}
         </div>
       </div>
