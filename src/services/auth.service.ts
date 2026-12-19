@@ -2,6 +2,7 @@
 
 import { setTokenInCookies } from "@/lib/tokenUtils";
 import { cookies } from "next/headers";
+import type { IProfile } from "@/types/profile.types";
 
 const BASE_API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -46,7 +47,7 @@ export async function getNewTokensWithRefreshToken(refreshToken  : string) : Pro
     }
 }
 
-export async function getUserInfo() {
+export async function getUserInfo(): Promise<IProfile | null> {
     try {
         const cookieStore = await cookies();
         const accessToken = cookieStore.get("accessToken")?.value;
@@ -69,7 +70,7 @@ export async function getUserInfo() {
             return null;
         }
 
-        const { data } = await res.json();
+        const { data } = await res.json() as { data: IProfile };
 
         return data;
     } catch (error) {

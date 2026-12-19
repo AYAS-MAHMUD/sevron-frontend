@@ -1,9 +1,5 @@
-import React from 'react'
+import AdminManagement from "@/components/module/admin/adminManagement/AdminManagement";
 
-const AdminManagementPage = () => {
-  return (
-    <div>AdminManagementPage</div>
-  )
+export default function AdminManagementPage() {
+  return <AdminManagement />;
 }
-
-export default AdminManagementPage

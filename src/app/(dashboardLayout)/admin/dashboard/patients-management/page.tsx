@@ -1,9 +1,5 @@
-import React from 'react'
+import UserManagement from "@/components/module/admin/userManagement/UserManagement";
 
-const PatientsManagementPage = () => {
-  return (
-    <div>PatientsManagementPage</div>
-  )
+export default function PatientsManagementPage() {
+  return <UserManagement />;
 }
-
-export default PatientsManagementPage
