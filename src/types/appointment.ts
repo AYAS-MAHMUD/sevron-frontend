@@ -58,6 +58,10 @@ export interface IBookAppointmentPayload {
   scheduleId: string
 }
 
+export interface IUpdateAppointmentPayload {
+  status: "SCHEDULED" | "INPROGRESS" | "COMPLETED" | "CANCELED";
+}
+
 export interface IBookAppointmentResult {
   appointment: IAppointment
   payment?: IAppointmentPayment

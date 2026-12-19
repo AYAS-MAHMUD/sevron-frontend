@@ -2,6 +2,7 @@
 
 import { setTokenInCookies } from "@/lib/tokenUtils";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import type { IProfile } from "@/types/profile.types";
 
 const BASE_API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -77,4 +78,34 @@ export async function getUserInfo(): Promise<IProfile | null> {
         console.error("Error fetching user info:", error);
         return null;
     }
+}
+
+export async function logoutUser() {
+    const cookieStore = await cookies();
+    const accessToken = cookieStore.get("accessToken")?.value;
+    const sessionToken = cookieStore.get("better-auth.session_token")?.value;
+
+    try {
+        await fetch(`${BASE_API_URL}/auth/logout`, {
+            method: "POST",
+            headers: {
+                Cookie: [
+                    accessToken ? `accessToken=${accessToken}` : "",
+                    sessionToken
+                        ? `better-auth.session_token=${sessionToken}`
+                        : "",
+                ]
+                    .filter(Boolean)
+                    .join("; "),
+            },
+        });
+    } catch (error) {
+        console.error("Error logging out from the backend:", error);
+    } finally {
+        cookieStore.delete("accessToken");
+        cookieStore.delete("refreshToken");
+        cookieStore.delete("better-auth.session_token");
+    }
+
+    redirect("/login");
 }

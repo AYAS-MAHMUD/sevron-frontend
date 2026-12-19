@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { UserInfo } from "@/types/user.types"
 import { Key, LogOut, User } from "lucide-react"
 import Link from "next/link"
+import { logoutUser } from "@/services/auth.service"
 
 interface UserDropdownProps{
     userInfo : UserInfo
@@ -11,16 +12,24 @@ interface UserDropdownProps{
 const UserDropdown = ({ userInfo }: UserDropdownProps) => {
   return (
     <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-            <Button variant={"outline"} size={"icon"} className="rounded-full">
+        <DropdownMenuTrigger
+            render={
+                <Button
+                    variant="outline"
+                    size="icon"
+                    className="rounded-full"
+                    aria-label="Open user menu"
+                />
+            }
+        >
                 <span className="text-sm font-semibold">
                     {userInfo.name.charAt(0).toUpperCase()}
                 </span>
-            </Button>
         </DropdownMenuTrigger>
 
 
         <DropdownMenuContent align={"end"} className="w-56">
+            <DropdownMenuGroup>
             <DropdownMenuLabel>
                 <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium">
@@ -39,27 +48,31 @@ const UserDropdown = ({ userInfo }: UserDropdownProps) => {
 
             <DropdownMenuSeparator className="" />
 
-            <DropdownMenuItem>
-                <Link href={"/my-profile"}>
+            <DropdownMenuItem
+                render={<Link href="/my-profile" />}
+            >
                 <User className="mr-2 h-4 w-4"/>
                     My Profile
-                </Link>
             </DropdownMenuItem>
 
-            <DropdownMenuItem>
-                <Link href={"/change-password"}>
+            <DropdownMenuItem
+                render={<Link href="/change-password" />}
+            >
                     <Key className="mr-2 h-4 w-4"/>
                     Change Password
-                </Link>
             </DropdownMenuItem>
 
             <DropdownMenuSeparator className="" />
 
 
-            <DropdownMenuItem onClick={() => {}} className="cursor-pointer text-red-600">
+            <DropdownMenuItem
+                onClick={() => void logoutUser()}
+                className="cursor-pointer text-red-600"
+            >
                 <LogOut className="mr-2 h-4 w-4"/>
                 Logout
             </DropdownMenuItem>
+            </DropdownMenuGroup>
         </DropdownMenuContent>
     </DropdownMenu>
   )

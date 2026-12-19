@@ -1,9 +1,5 @@
-import React from 'react'
+import PaymentManagement from "@/components/module/admin/paymentManagement/PaymentManagement";
 
-const PaymentManagementPage = () => {
-  return (
-    <div>PaymentManagementPage</div>
-  )
+export default function PaymentManagementPage() {
+  return <PaymentManagement />;
 }
-
-export default PaymentManagementPage

@@ -41,10 +41,18 @@ const DashboardNavbarContent = ({dashboardHome, navItems, userInfo} : DashboardN
     <div className="flex items-center gap-4 w-full px-4 py-3 border-b bg-background">
       {/* Mobile Menu Toggle Button And Menu */}
       <Sheet open={isOpen && isMobile} onOpenChange={setIsOpen}>
-          <SheetTrigger asChild className="md:hidden">
-              <Button className="" variant={"outline"} size={"icon"}>
+          <SheetTrigger
+            className="md:hidden"
+            render={
+              <Button
+                className=""
+                variant="outline"
+                size="icon"
+                aria-label="Open dashboard navigation"
+              />
+            }
+          >
                   <Menu className="h-5 w-5"/>
-              </Button>
           </SheetTrigger>
 
           <SheetContent side="left" className="w-64 p-0">

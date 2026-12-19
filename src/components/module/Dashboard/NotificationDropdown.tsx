@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatDistanceToNow } from "date-fns";
 import { Bell, Calendar, CheckCircle, Clock, UserPlus } from "lucide-react";
@@ -76,18 +76,26 @@ const NotificationDropdown = () => {
     const unreadCount = MOCK_NOTIFICATIONS.filter(notification => !notification.read).length;
   return (
     <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-            <Button variant={"outline"} size={"icon"} className="relative">
+        <DropdownMenuTrigger
+            render={
+                <Button
+                    variant="outline"
+                    size="icon"
+                    className="relative"
+                    aria-label="Open notifications"
+                />
+            }
+        >
                 <Bell className="h-5 w-5" />
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded full p-0 flex items-center justify-center" variant={"destructive"}>
-                    <span className="text-[10px">
+                <Badge className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full p-0" variant="destructive">
+                    <span className="text-[10px]">
                         {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
                 </Badge>
-            </Button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align={"end"} className="w-80">
+            <DropdownMenuGroup>
             <DropdownMenuLabel inset className="flex items-center justify-between">
                 <span>
                     Notifications
@@ -149,6 +157,7 @@ const NotificationDropdown = () => {
             <DropdownMenuItem inset className="text-center justify-center cursor-pointer">
                 View All Notifications
             </DropdownMenuItem>
+            </DropdownMenuGroup>
         </DropdownMenuContent>
 
     </DropdownMenu>
