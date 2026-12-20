@@ -1,9 +1,12 @@
-import React from 'react'
+import { ResetPasswordForm } from "@/components/module/auth/AuthForms";
 
-const ResetPasswordPage = () => {
-  return (
-    <div>ResetPasswordPage</div>
-  )
+interface ResetPasswordParams {
+  searchParams: Promise<{ email?: string }>;
 }
 
-export default ResetPasswordPage
+export default async function ResetPasswordPage({
+  searchParams,
+}: ResetPasswordParams) {
+  const params = await searchParams;
+  return <ResetPasswordForm initialEmail={params.email ?? ""} />;
+}

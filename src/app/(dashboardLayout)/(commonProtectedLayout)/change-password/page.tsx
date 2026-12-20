@@ -1,9 +1,12 @@
-import React from 'react'
+import { ChangePasswordForm } from "@/components/module/auth/AuthForms";
+import { getUserInfo } from "@/services/auth.service";
 
-const ChangePasswordPage = () => {
+export default async function ChangePasswordPage() {
+  const profile = await getUserInfo();
+
   return (
-    <div>ChangePasswordPage</div>
-  )
+    <section className="py-4">
+      <ChangePasswordForm role={profile?.role ?? "PATIENT"} />
+    </section>
+  );
 }
-
-export default ChangePasswordPage

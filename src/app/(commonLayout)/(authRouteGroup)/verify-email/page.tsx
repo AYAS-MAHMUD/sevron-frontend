@@ -1,9 +1,12 @@
-import React from 'react'
+import { VerifyEmailForm } from "@/components/module/auth/AuthForms";
 
-const VerifyEmailPage = () => {
-  return (
-    <div>VerifyEmailPage</div>
-  )
+interface VerifyEmailParams {
+  searchParams: Promise<{ email?: string }>;
 }
 
-export default VerifyEmailPage
+export default async function VerifyEmailPage({
+  searchParams,
+}: VerifyEmailParams) {
+  const params = await searchParams;
+  return <VerifyEmailForm initialEmail={params.email ?? ""} />;
+}
