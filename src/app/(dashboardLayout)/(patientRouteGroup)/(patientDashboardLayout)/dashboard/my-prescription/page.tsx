@@ -1,9 +1,5 @@
-import React from 'react'
+import PatientPrescriptionManagement from "@/components/module/patient/prescriptionManagement/PatientPrescriptionManagement";
 
-const MyPrescriptionPage = () => {
-  return (
-    <div>MyPrescriptionPage</div>
-  )
+export default function MyPrescriptionPage() {
+  return <PatientPrescriptionManagement />;
 }
-
-export default MyPrescriptionPage

@@ -1,9 +1,5 @@
-import React from 'react'
+import DoctorReviewManagement from "@/components/module/doctor/reviewManagement/DoctorReviewManagement";
 
-const DoctorMyReviewsPage = () => {
-  return (
-    <div>DoctorMyReviewsPage</div>
-  )
+export default function DoctorMyReviewsPage() {
+  return <DoctorReviewManagement />;
 }
-
-export default DoctorMyReviewsPage 

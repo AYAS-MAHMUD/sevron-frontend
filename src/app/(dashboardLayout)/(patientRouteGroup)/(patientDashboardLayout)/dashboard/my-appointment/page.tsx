@@ -1,9 +1,5 @@
-import React from 'react'
+import PatientAppointmentManagement from "@/components/module/patient/appointmentManagement/PatientAppointmentManagement";
 
-const MyAppointmentPage = () => {
-  return (
-    <div>MyAppointmentPage</div>
-  )
+export default function MyAppointmentPage() {
+  return <PatientAppointmentManagement />;
 }
-
-export default MyAppointmentPage

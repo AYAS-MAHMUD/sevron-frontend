@@ -58,11 +58,18 @@ export async function getUserInfo(): Promise<IProfile | null> {
             return null;
         }
 
+        const cookieHeader = [
+            `accessToken=${accessToken}`,
+            sessionToken
+                ? `better-auth.session_token=${sessionToken}`
+                : "",
+        ].filter(Boolean).join("; ");
+
         const res = await fetch(`${BASE_API_URL}/auth/me`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
-                Cookie: `accessToken=${accessToken}; better-auth.session_token=${sessionToken}`
+                Cookie: cookieHeader
             }
         });
 

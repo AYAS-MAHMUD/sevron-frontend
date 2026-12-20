@@ -1,8 +1,8 @@
 export interface ILoginResponse {
-    token : string;
+    token? : string;
     accessToken : string;
     refreshToken : string;
-    user : {
+    user? : {
         needPasswordChange : boolean;
         email : string;
         name : string;

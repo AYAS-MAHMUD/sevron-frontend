@@ -139,12 +139,12 @@ export const patientNavItems: NavSection[] = [
         items: [
             {
                 title: "My Appointments",
-                href: "/dashboard/my-appointments",
+                href: "/dashboard/my-appointment",
                 icon: "Calendar",
             },
             {
                 title: "Book Appointment",
-                href: "/dashboard/book-appointments",
+                href: "/dashboard/book-appointment",
                 icon: "ClipboardList",
             },
         ],
@@ -154,7 +154,7 @@ export const patientNavItems: NavSection[] = [
         items: [
             {
                 title: "My Prescriptions",
-                href: "/dashboard/my-prescriptions",
+                href: "/dashboard/my-prescription",
                 icon: "FileText",
             },
             {
